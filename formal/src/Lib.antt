@@ -1,0 +1,34 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Mechanized AnTT formal verification suite for rattle-base (canonical TLV/codec framing invariants).
+from std.Nat use add-sub_cancel, add-sub_cancel_left, add-sub_of_le, add_assoc, le_trans, ℕ, ◌+◌, ◌-◌, ◌≤◌
+from std.Path use ◌≡◌
+
+pub record EncodedUnit : Type 0 where
+  pub prefix_len : ℕ
+  pub body_len : ℕ
+
+unfoldable pub unit_len : EncodedUnit → ℕ
+unit_len u = u.prefix_len + u.body_len
+
+pub theorem_body_recovery :
+    (u : EncodedUnit) → unit_len u - u.prefix_len ≡ u.body_len
+unfolding unit_len
+theorem_body_recovery u = add-sub_cancel_left u.prefix_len u.body_len
+
+pub theorem_prefix_recovery :
+    (u : EncodedUnit) → unit_len u - u.body_len ≡ u.prefix_len
+unfolding unit_len
+theorem_prefix_recovery u = add-sub_cancel u.prefix_len u.body_len
+
+pub theorem_split_conservation :
+    (total off : ℕ) → off ≤ total → off + (total - off) ≡ total
+theorem_split_conservation _ _ h = add-sub_of_le h
+
+pub theorem_cursor_trans :
+    (a b c : ℕ) → a ≤ b → b ≤ c → a ≤ c
+theorem_cursor_trans _ _ _ h1 h2 = le_trans h1 h2
+
+pub theorem_concat_assoc :
+    (a b c : ℕ) → (a + b) + c ≡ a + (b + c)
+theorem_concat_assoc a b c = add_assoc a b c
